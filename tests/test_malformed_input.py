@@ -21,7 +21,7 @@ may escape as StopIteration, IndexError, ValueError or AssertionError.
 
 import pytest
 
-from pydifact.exceptions import EDISyntaxError
+from pydifact.exceptions import EDISyntaxError, NonConformantEDIWarning
 from pydifact.parser import Parser
 from pydifact.segmentcollection import Interchange
 from pydifact.segments import Segment
@@ -64,12 +64,12 @@ def test_unh_with_non_composite_message_type():
 
 
 def test_unh_without_elements():
-    with pytest.raises(EDISyntaxError):
-        list(
-            Interchange.from_str(
-                HEADER + "UNH'UNT+2+1'UNZ+1+REF1'", validate=False
-            ).get_messages()
+    with pytest.warns(NonConformantEDIWarning, match="Segment UNH is empty"):
+        interchange = Interchange.from_str(
+            HEADER + "UNH'UNT+2+1'UNZ+1+REF1'", validate=False
         )
+    with pytest.raises(EDISyntaxError):
+        list(interchange.get_messages())
 
 
 def test_una_segment_with_composite_element():

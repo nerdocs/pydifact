@@ -15,6 +15,9 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import os
 
+import pytest
+
+from pydifact.exceptions import NonConformantEDIWarning
 from pydifact.segmentcollection import Interchange
 from pydifact.segments import Segment
 from pydifact.syntax import v3
@@ -26,7 +29,8 @@ def test_wikipedia_file_en():
     """This tests a file presented on the Wikipedia homepage "EDIFACT" -
     interestingly, it is not covered by EDIFACT standards, but uses a IATB syntax
     identifier string."""
-    message = Interchange.from_file(f"{path}/wikipedia_en.edi")
+    with pytest.warns(NonConformantEDIWarning, match="Segment ODI is empty"):
+        message = Interchange.from_file(f"{path}/wikipedia_en.edi")
     # make some checks
     assert message.get_header_segment() == Segment(
         "UNB", ["IATB", "1"], ["6XPPC", "ZZ"], ["LHPPC", "ZZ"], ["940101", "0950"], "1"

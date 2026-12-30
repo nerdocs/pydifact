@@ -16,7 +16,7 @@
 import pytest
 
 from pydifact.control.characters import Characters
-from pydifact.exceptions import EDISyntaxError, ValidationError
+from pydifact.exceptions import EDISyntaxError, NonConformantEDIWarning, ValidationError
 from pydifact.parser import Parser, TokenIterator
 from pydifact.segmentcollection import Interchange
 from pydifact.segments import Segment
@@ -399,7 +399,8 @@ def test_escaped_terminator_before_una_is_no_service_string_advice():
 
 def test_una_with_leading_whitespace():
     """Whitespace (or a BOM) before a leading UNA must not hide the UNA segment."""
-    segments = list(Parser().parse("\nUNA:+.? 'FOO+TEST'"))
+    with pytest.warns(NonConformantEDIWarning, match="Leading whitespace"):
+        segments = list(Parser().parse("\nUNA:+.? 'FOO+TEST'"))
     assert segments == [Segment("UNA", ":+.? '"), Segment("FOO", "TEST")]
 
 
