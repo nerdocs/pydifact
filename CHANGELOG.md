@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [Unreleased]
 
+[0.3.2] - 2026-12-30
+
+### Security
+- Update the dev dependency `docutils` to fix GHSA-c3cf-rq9c-2hg9 and GHSA-v94f-35v7-v735. Building the docs now
+  requires Python 3.13+; the library itself is unchanged.
+
 [0.3.1] - 2026-12-30
 
 ### Fixed
