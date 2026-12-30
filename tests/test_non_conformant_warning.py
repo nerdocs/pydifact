@@ -40,7 +40,26 @@ def test_unb_date_not_matching_syntax_version_raises(unb):
         Interchange.from_str(unb + "UNZ+0+REF1'")
 
 
-@pytest.mark.parametrize("edi", [UNB_V4, UNB_V3, "UNA:+.? '" + UNB_V4])
+def test_blank_release_character_in_syntax_4():
+    """Syntax 4 forbids a space as release character: warn on read, refuse to write."""
+    with pytest.warns(NonConformantEDIWarning, match="release character"):
+        interchange = Interchange.from_str(
+            "UNA:+. *'UNB+UNOA:4+SENDER+RECIPIENT+20240101:1200+REF1'"
+            "IMD+F++:::STEEL BOLT M8'UNZ+1+REF1'"
+        )
+    assert interchange.segments[0].elements[2][3] == "STEEL BOLT M8"
+
+    with pytest.raises(EDISyntaxError, match="release character"):
+        interchange.serialize()
+
+    interchange.characters.escape_character = "?"
+    assert "STEEL BOLT M8" in interchange.serialize()
+
+
+@pytest.mark.parametrize(
+    "edi",
+    [UNB_V4, UNB_V3, "UNA:+.? '" + UNB_V4, "UNA:+.  '" + UNB_V3],
+)
 def test_conformant_input_does_not_warn(edi):
     with warnings.catch_warnings():
         warnings.simplefilter("error", NonConformantEDIWarning)

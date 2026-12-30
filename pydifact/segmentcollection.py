@@ -457,6 +457,24 @@ class Interchange(AbstractSegmentsContainer):
             self.control_reference,
         )
 
+    def serialize(self, break_lines: bool = False) -> str:
+        """Return the string representation of the interchange.
+
+        Args:
+             break_lines: see `AbstractSegmentsContainer.serialize`.
+
+        Raises:
+            EDISyntaxError: If the release character is a space (= not used),
+                which is only allowed up to syntax version 3.
+        """
+        if self.syntax_identifier[1] >= 4 and not self.characters.has_escape_character:
+            raise EDISyntaxError(
+                "A space as release character is not allowed in syntax version "
+                f"{self.syntax_identifier[1]} - set `characters.escape_character`, "
+                "e.g. to '?'."
+            )
+        return super().serialize(break_lines)
+
     def get_messages(self) -> Iterator[Message]:
         """Get list of messages in the interchange.
 

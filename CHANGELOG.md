@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Honor `break_lines=True` after the UNA header when serializing an empty segment list.
 - Keep spaces in the text when the UNA segment has a space as escape character, which means it is not used.
+  In syntax version 4, where this is not allowed, parsing emits a `NonConformantEDIWarning` and serializing an
+  `Interchange` raises `EDISyntaxError`.
 
 [0.3.0] - 2026-10-27
 ### Added

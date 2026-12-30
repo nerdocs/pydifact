@@ -167,11 +167,21 @@ class Parser:
             raw_segments = self.convert_tokens_to_raw_segments(token_iterator)
             try:
                 raw_segment = next(raw_segments)
-                yield self.convert_raw_segment_to_segment(
+                segment = self.convert_raw_segment_to_segment(
                     raw_segment, directory=self.directory
                 )
             except StopIteration:
                 break
+            if (
+                segment.tag == "UNB"
+                and self.version == "4"
+                and not characters.has_escape_character
+            ):
+                self._warn_non_conformant(
+                    "A space as release character (UNA position 4) is not allowed "
+                    "in syntax version 4, treating it as 'not used'."
+                )
+            yield segment
 
     def _warn_non_conformant(self, message: str) -> None:
         """Emit a `NonConformantEDIWarning`, unless disabled via
