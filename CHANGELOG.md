@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [Unreleased]
 
+[0.3.1] - 2026-12-30
+
 ### Fixed
 - Honor `break_lines=True` after the UNA header when serializing an empty segment list.
 - Keep spaces in the text when the UNA segment has a space as escape character, which means it is not used.
