@@ -18,6 +18,8 @@ import datetime
 
 import pytest
 
+from pydifact.control import Characters
+from pydifact.exceptions import EDISyntaxError
 from pydifact.segmentcollection import Interchange, RawSegmentCollection
 from pydifact.segments import Segment
 from pydifact.serializer import Serializer
@@ -119,6 +121,22 @@ def test_escape_character(serializer):
         "ERC+10:The message does not make sense??",
         [Segment("ERC", ["10", "The message does not make sense?"])],
     )
+
+
+def test_blank_escape_character():
+    """A space as escape character means it is not used, so spaces are normal text."""
+    edi = "UNA:+.  'UNB+UNOA:3+1+2+200102:2212+42'IMD+F++:::STEEL BOLT M8'UNZ+1+42'"
+    interchange = Interchange.from_str(edi)
+    assert interchange.segments[0] == Segment(
+        "IMD", "F", "", ["", "", "", "STEEL BOLT M8"]
+    )
+    assert interchange.serialize() == edi
+
+
+def test_blank_escape_character_cannot_escape():
+    serializer = Serializer(Characters.from_str("UNA:+.  '"))
+    with pytest.raises(EDISyntaxError):
+        serializer.serialize([Segment("FTX", "BOLT + NUT")])
 
 
 def test_escape_component_separator(serializer):

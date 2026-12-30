@@ -96,7 +96,11 @@ class Tokenizer:
 
         # If this is the escape character, then read the next one, store it and
         # flag it as escaped
-        if self.characters and self._char == self.characters.escape_character:
+        if (
+            self.characters
+            and self.characters.has_escape_character
+            and self._char == self.characters.escape_character
+        ):
             self.isEscaped = True
             self._char = self.get_next_char()
 

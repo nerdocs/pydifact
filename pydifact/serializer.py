@@ -22,6 +22,7 @@
 import re
 
 from pydifact.control.characters import Characters
+from pydifact.exceptions import EDISyntaxError
 from pydifact.segments import Segment
 
 
@@ -98,5 +99,13 @@ class Serializer:
             string,
             type(string),
         )
+
+        if not self.characters.has_escape_character:
+            if any(char in string for char in self.replace_map if char != " "):
+                raise EDISyntaxError(
+                    f"'{string}' contains a control character, but no escape "
+                    "character is defined."
+                )
+            return string
 
         return self.regexp.sub(lambda match: self.replace_map[match.group(0)], string)
