@@ -108,6 +108,11 @@ class Characters:
         return "UNA" + str(self)
 
     @property
+    def has_escape_character(self) -> bool:
+        """False if the escape character is a space, which means "not used"."""
+        return self.escape_character != " "
+
+    @property
     def escaped_syntax_dic(self):
         return {
             self.escape_character: self.escape_character + self.escape_character,
