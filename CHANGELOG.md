@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [Unreleased]
 
+### Fixed
+- Accept segments whose last element is repeated up to the number of times its directory allows, e.g. a `COM` segment
+  with a phone and a fax number.
+
 [0.3.2] - 2026-12-30
 
 ### Security

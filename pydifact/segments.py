@@ -243,9 +243,13 @@ class Segment:
                 )
 
             # check if we have more elements than defined in XML
-            if len(self.elements) > len(xml_elements):
+            # the last one may be repeated, each repetition is an element of its own
+            max_element_count = len(xml_elements)
+            if xml_elements:
+                max_element_count += int(xml_elements[-1].get("repeat", "1")) - 1
+            if len(self.elements) > max_element_count:
                 raise ValidationError(
-                    f"{self.tag}: Too many elements. Expected {len(xml_elements)}, "
+                    f"{self.tag}: Too many elements. Expected {max_element_count}, "
                     f"got {len(self.elements)}: {self.elements}"
                 )
 
