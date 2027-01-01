@@ -187,6 +187,16 @@ def test_alpha_element_rejects_digits(alpha_segment_xml):
         Segment("TST", "Area 51").validate(syntax_version="4", directory="d24a")
 
 
+# COM has a single composite (C076), which may occur up to 3 times
+def test_repeated_last_element():
+    contacts = [["202 628 9292", "TE"], ["202 628 4998", "FX"], ["a@example.com", "EM"]]
+    Segment("COM", *contacts).validate(syntax_version="4", directory="d24a")
+    with pytest.raises(ValidationError, match="Too many elements. Expected 3, got 4"):
+        Segment("COM", *contacts, ["1", "AL"]).validate(
+            syntax_version="4", directory="d24a"
+        )
+
+
 # an empty mandatory element is a content error only: the segment layout stays
 # intact, so it is accepted with a warning – a missing element still raises
 def test_empty_mandatory_element_warns():
